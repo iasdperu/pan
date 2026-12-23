@@ -18,15 +18,67 @@
       height: 100vh;
       overflow: hidden;
       background:
-        radial-gradient(circle at 50% 42%, rgba(255, 224, 130, 0.24), transparent 55%),
-        radial-gradient(circle at 18% 20%, rgba(205, 32, 50, 0.30), transparent 45%),
-        radial-gradient(circle at 82% 82%, rgba(16, 108, 68, 0.38), transparent 52%),
-        linear-gradient(160deg, #05160f 0%, #0b291d 52%, #1b080e 100%);
+        radial-gradient(circle at 50% 38%, rgba(255, 232, 150, 0.34), transparent 52%),
+        radial-gradient(circle at 16% 22%, rgba(242, 48, 72, 0.36), transparent 44%),
+        radial-gradient(circle at 84% 26%, rgba(255, 198, 68, 0.30), transparent 46%),
+        radial-gradient(circle at 80% 84%, rgba(24, 156, 94, 0.42), transparent 52%),
+        linear-gradient(160deg, #072219 0%, #103a2a 48%, #280b15 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       user-select: none;
       font-family: "Georgia", "Times New Roman", serif;
+    }
+
+    /* Fondo navideño alegre: bokeh, guirnaldas y colinas nevadas */
+    .festive-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bokeh {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(14px);
+      opacity: 0.42;
+      animation: bokehPulse ease-in-out infinite alternate;
+    }
+
+    @keyframes bokehPulse {
+      0%   { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.25; }
+      100% { transform: translate3d(12px, -16px, 0) scale(1.14); opacity: 0.58; }
+    }
+
+    .garland {
+      position: fixed;
+      top: -6px;
+      left: -4vw;
+      width: 108vw;
+      height: 86px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .bulb {
+      animation: bulbTwinkle 1.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes bulbTwinkle {
+      0%   { opacity: 0.38; filter: drop-shadow(0 0 2px currentColor); }
+      100% { opacity: 1; filter: drop-shadow(0 0 10px currentColor); }
+    }
+
+    .snow-hills {
+      position: fixed;
+      left: -6vw;
+      right: -6vw;
+      bottom: -4vh;
+      height: 24vh;
+      pointer-events: none;
+      z-index: 1;
     }
 
     /* Capa de nieve */
@@ -378,15 +430,15 @@
     }
 
     .char-slot {
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 8px;
-      padding: 8px;
-      margin-top: 10px;
-      background: rgba(255, 255, 255, 0.03);
-    }
-  </style>
-</head>
-<body>
+  <div class="festive-backdrop" id="festiveBackdrop" aria-hidden="true"></div>
+  <svg class="garland" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,10 Q150,74 300,14 T600,14 T900,14 T1200,10" fill="none" stroke="rgba(255,240,190,0.45)" stroke-width="3" />
+    <g id="garlandBulbs"></g>
+  </svg>
+  <svg class="snow-hills" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,120 Q260,40 560,115 T1200,90 L1200,220 L0,220 Z" fill="rgba(225, 244, 255, 0.16)" />
+    <path d="M0,155 Q340,95 690,150 T1200,132 L1200,220 L0,220 Z" fill="rgba(245, 252, 255, 0.25)" />
+  </svg>
   <div class="snow" id="snow" aria-hidden="true"></div>
 
   <main class="scene" id="scene">
@@ -692,6 +744,7 @@
       let activeAudio = null;
       let assignedVoiceMap = {};
       let exitTimer = null;
+      let speechSessionId = 0; // Token estricto para evitar solapamiento de voces
 
       const titleScreen = document.getElementById("titleScreen");
       const audioDrawer = document.getElementById("audioDrawer");
@@ -795,8 +848,14 @@
       }
 
       function stopCurrentSpeech() {
+        speechSessionId += 1;
         if (activeAudio) {
-          try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+          try {
+            activeAudio.onended = null;
+            activeAudio.onerror = null;
+            activeAudio.pause();
+            activeAudio.currentTime = 0;
+          } catch (_) {}
           activeAudio = null;
         }
         if ("speechSynthesis" in window) {
@@ -889,25 +948,83 @@
 
         nextPhrase();
       }
+      function speakWebSpeech(cleanText, item, isCry, sessionId, onDone) {
+        if (sessionId !== speechSessionId) return;
+        if (!("speechSynthesis" in window)) {
+          if (sessionId === speechSessionId && onDone) setTimeout(onDone, 900);
+          return;
+        }
+
+        buildDistinctVoiceAssignments();
+        const prof = VOICE_PROFILES[item.key] || VOICE_PROFILES.gift;
+        const emo = EMOTION_MODIFIERS[item.emotion] || EMOTION_MODIFIERS.calma;
+        const voice = assignedVoiceMap[item.key] || null;
+        const phrases = splitIntoPhrases(cleanText);
+
+        let index = 0;
+        const nextPhrase = () => {
+          if (sessionId !== speechSessionId) return;
+          if (index >= phrases.length) {
+            if (onDone) onDone();
+            return;
+          }
+          const utter = new SpeechSynthesisUtterance(phrases[index++]);
+          utter.lang = (voice && voice.lang) || "es-PE";
+          if (voice) utter.voice = voice;
+
+          const basePitch = isCry ? prof.pitch + 0.12 : prof.pitch + emo.pitchDelta;
+          const baseRate = isCry ? prof.rate * 1.08 : prof.rate * emo.rateFactor;
+          utter.pitch = Math.max(0.5, Math.min(2.0, basePitch));
+          utter.rate = Math.max(0.6, Math.min(1.6, baseRate));
+          utter.volume = 1;
+
+          const pauseAfter = Math.max(60, prof.pauseMs + emo.pauseAdd);
+          utter.onend = () => {
+            if (sessionId !== speechSessionId) return;
+            setTimeout(() => {
+              if (sessionId === speechSessionId) nextPhrase();
+            }, pauseAfter);
+          };
+          utter.onerror = () => {
+            if (sessionId !== speechSessionId) return;
+            setTimeout(() => {
+              if (sessionId === speechSessionId) nextPhrase();
+            }, pauseAfter);
+          };
+
+          try {
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            if (sessionId === speechSessionId) setTimeout(nextPhrase, pauseAfter);
+          }
+        };
+
+        nextPhrase();
+      }
 
       async function speakLine(rawText, item, isCry, onDone) {
         stopCurrentSpeech();
+        const sessionId = speechSessionId;
         const cleanText = cleanStageDirections(rawText);
 
         try {
           const audioUrl = await tryExternalNeuralTTS(cleanText, item, isCry);
+          if (sessionId !== speechSessionId) {
+            if (audioUrl) URL.revokeObjectURL(audioUrl);
+            return;
+          }
           if (audioUrl) {
             const audio = new Audio(audioUrl);
             activeAudio = audio;
             audio.onended = () => {
               URL.revokeObjectURL(audioUrl);
-              activeAudio = null;
-              if (onDone) onDone();
+              if (activeAudio === audio) activeAudio = null;
+              if (sessionId === speechSessionId && onDone) onDone();
             };
             audio.onerror = () => {
               URL.revokeObjectURL(audioUrl);
-              activeAudio = null;
-              speakWebSpeech(cleanText, item, isCry, onDone);
+              if (activeAudio === audio) activeAudio = null;
+              if (sessionId === speechSessionId) speakWebSpeech(cleanText, item, isCry, sessionId, onDone);
             };
             await audio.play();
             return;
@@ -916,35 +1033,17 @@
           // Respaldo automático a Web Speech API
         }
 
-        speakWebSpeech(cleanText, item, isCry, onDone);
-      }
-
-      function clearAllActors() {
-        document.querySelectorAll(".actor").forEach(el => {
-          el.classList.remove(
-            "active", "talking", "idle-smiling", "crying", "exit-crying",
-            "enter-bounce", "enter-spin", "enter-flip", "enter-glow", "enter-radiate", "enter-santa"
-          );
-        });
-      }
-
-      function returnToTitle() {
-        if (exitTimer) {
-          clearTimeout(exitTimer);
-          exitTimer = null;
+        if (sessionId === speechSessionId) {
+          speakWebSpeech(cleanText, item, isCry, sessionId, onDone);
         }
-        exiting = false;
-        stopCurrentSpeech();
-        clearAllActors();
-        step = -1;
-        if (titleScreen) titleScreen.classList.add("active");
       }
-
       function showCharacter(index) {
         if (exitTimer) {
           clearTimeout(exitTimer);
           exitTimer = null;
         }
+        stopCurrentSpeech();
+        const sessionId = speechSessionId;
         exiting = false;
         if (titleScreen) titleScreen.classList.remove("active");
         clearAllActors();
@@ -958,7 +1057,7 @@
         el.classList.add("active", item.entryClass, "talking");
 
         speakLine(item.speech, item, false, () => {
-          if (!exiting && step === index) {
+          if (sessionId === speechSessionId && !exiting && step === index) {
             el.classList.remove("talking");
             el.classList.add("idle-smiling");
           }
@@ -966,7 +1065,11 @@
       }
 
       function handleKeyR() {
-        if (exiting) return;
+        if (exitTimer) {
+          clearTimeout(exitTimer);
+          exitTimer = null;
+        }
+        exiting = false;
         getAudioCtx();
         if (step < 0) {
           showCharacter(0);
@@ -980,7 +1083,11 @@
       }
 
       function handleKeyS() {
-        if (exiting || step < 0) return;
+        if (step < 0) return;
+        if (exitTimer) {
+          clearTimeout(exitTimer);
+          exitTimer = null;
+        }
         exiting = true;
 
         const item = sequence[step];
@@ -1030,10 +1137,30 @@
 
       if (titleScreen) {
         titleScreen.addEventListener("pointerdown", () => {
-          if (step < 0) handleKeyR();
+          if (step < 0) {
+            if (titleScreen) titleScreen.classList.remove("active");
+            clearAllActors();
+            step = 0;
+            const item = sequence[0];
+            const el = document.getElementById(item.id);
+            if (el) {
+              void el.offsetWidth;
+              el.classList.add("active", item.entryClass, "idle-smiling");
+            }
+          }
         });
         titleScreen.addEventListener("click", () => {
-          if (step < 0) handleKeyR();
+          if (step < 0) {
+            if (titleScreen) titleScreen.classList.remove("active");
+            clearAllActors();
+            step = 0;
+            const item = sequence[0];
+            const el = document.getElementById(item.id);
+            if (el) {
+              void el.offsetWidth;
+              el.classList.add("active", item.entryClass, "idle-smiling");
+            }
+          }
         });
       }
 
@@ -1091,9 +1218,44 @@
         });
       }
 
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.onvoiceschanged = buildDistinctVoiceAssignments;
-        buildDistinctVoiceAssignments();
+      // Luces bokeh y guirnalda navideña alegre
+      const backdrop = document.getElementById("festiveBackdrop");
+      if (backdrop) {
+        const colors = ["#ffd166", "#ef476f", "#06d6a0", "#fff3b0", "#ff9f1c"];
+        for (let i = 0; i < 16; i++) {
+          const orb = document.createElement("div");
+          orb.className = "bokeh";
+          const size = 65 + Math.random() * 145;
+          orb.style.width = `${size}px`;
+          orb.style.height = `${size}px`;
+          orb.style.left = `${Math.random() * 100}%`;
+          orb.style.top = `${Math.random() * 100}%`;
+          orb.style.background = colors[i % colors.length];
+          orb.style.animationDuration = `${4 + Math.random() * 5}s`;
+          orb.style.animationDelay = `${-Math.random() * 6}s`;
+          backdrop.appendChild(orb);
+        }
+      }
+
+      const bulbsGroup = document.getElementById("garlandBulbs");
+      if (bulbsGroup) {
+        const bulbColors = ["#ff4d6d", "#ffd166", "#38b000", "#72efdd", "#ff9f1c"];
+        for (let i = 0; i < 24; i++) {
+          const t = i / 23;
+          const x = 25 + t * 1150;
+          const wave = Math.sin(t * Math.PI * 4);
+          const y = 26 + Math.abs(wave) * 28;
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("cx", x.toFixed(1));
+          circle.setAttribute("cy", y.toFixed(1));
+          circle.setAttribute("r", "7");
+          circle.setAttribute("class", "bulb");
+          const color = bulbColors[i % bulbColors.length];
+          circle.setAttribute("fill", color);
+          circle.style.color = color;
+          circle.style.animationDelay = `${(i * 0.14).toFixed(2)}s`;
+          bulbsGroup.appendChild(circle);
+        }
       }
 
       // Nieve de fondo
