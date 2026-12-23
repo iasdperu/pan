@@ -548,6 +548,76 @@
             <ellipse cx="250" cy="316" rx="64" ry="36" fill="#2e0a0e" stroke="#fff7d6" stroke-width="5" />
             <ellipse cx="250" cy="331" rx="35" ry="14" fill="#d94657" />
           </g>
+          <path class="mouth-smile" d="M200 306 Q250 352 300 306" fill="none" stroke="#fff8dc" stroke-width="11" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- 6. CABEZA DE SANTA CLAUS -->
+    <div class="actor" id="actor-santa">
+      <svg viewBox="0 0 500 500" aria-hidden="true">
+        <g class="char-body">
+          <ellipse cx="250" cy="466" rx="155" ry="20" fill="rgba(0,0,0,0.42)" />
+          <path d="M115 245 C105 375, 165 452, 250 452 C335 452, 395 375, 385 245 Z" fill="#ffffff" stroke="#d7dee6" stroke-width="4" />
+          <circle cx="250" cy="235" r="118" fill="url(#skin3D)" stroke="#a8653e" stroke-width="4" />
+          <path d="M126 198 C155 78, 345 78, 374 198 Z" fill="url(#red3D)" stroke="#ffe082" stroke-width="4" />
+          <rect x="112" y="176" width="276" height="44" rx="22" fill="#ffffff" stroke="#dce3ea" stroke-width="3" />
+          <circle cx="382" cy="112" r="34" fill="#ffffff" />
+          <circle cx="198" cy="232" r="32" fill="url(#eyeWhite)" stroke="#542e1b" stroke-width="4" />
+          <g class="eye-pupil"><circle cx="198" cy="232" r="15" fill="#141821" /><circle cx="192" cy="226" r="5.5" fill="#ffffff" /></g>
+          <circle cx="302" cy="232" r="32" fill="url(#eyeWhite)" stroke="#542e1b" stroke-width="4" />
+          <g class="eye-pupil"><circle cx="302" cy="232" r="15" fill="#141821" /><circle cx="296" cy="226" r="5.5" fill="#ffffff" /></g>
+          <ellipse cx="250" cy="268" rx="28" ry="21" fill="#e56b6f" />
+          <path class="tear" d="M198 266 Q183 302 198 326 Q213 302 198 266 Z" fill="#5ce1ff" />
+          <path class="tear tear-right" d="M302 266 Q287 302 302 326 Q317 302 302 266 Z" fill="#5ce1ff" />
+          <g class="mouth-talk">
+            <ellipse cx="250" cy="340" rx="64" ry="38" fill="#2e0a0e" stroke="#fff3c4" stroke-width="5" />
+            <ellipse cx="250" cy="356" rx="36" ry="15" fill="#d94657" />
+          </g>
+          <path class="mouth-smile" d="M196 330 Q250 378 304 330" fill="none" stroke="#6b2727" stroke-width="12" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <button class="studio-trigger" id="studioTrigger" title="Audio Studio (Alt+A)">⚙</button>
+
+  <aside class="audio-drawer" id="audioDrawer" aria-label="Audio Studio">
+    <h2>Audio Studio (API Neuronal / TTS)</h2>
+    <label for="providerSelect">Motor TTS</label>
+    <select id="providerSelect">
+      <option value="webspeech">Web Speech API (Respaldo gratuito)</option>
+      <option value="elevenlabs">ElevenLabs API</option>
+      <option value="azure">Azure Cognitive TTS</option>
+    </select>
+
+    <label for="apiKeyInput">API_KEY (externa)</label>
+    <input id="apiKeyInput" type="password" placeholder="Pega aquí tu API_KEY..." />
+
+    <label for="regionInput">Región (solo Azure, ej. eastus)</label>
+    <input id="regionInput" type="text" placeholder="eastus" />
+
+    <div id="voiceConfigSlots"></div>
+
+    <div class="row">
+      <button id="saveAudioConfig">Guardar</button>
+      <button id="testCurrentVoice">Probar actual</button>
+      <button id="closeAudioDrawer">Cerrar</button>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Estructura lista para conectar una API neuronal externa (ElevenLabs o Azure TTS)
+      const TTS_CONFIG = {
+        provider: "webspeech", // "webspeech" | "elevenlabs" | "azure"
+        API_KEY: "",
+        azureRegion: "eastus",
+        preferredLocales: ["es-PE", "es-ES", "es-MX", "es-419"]
+      };
+
       const EXIT_LINE = "[suspira y llora con pucheros] ¡Ay, ya fue! Lo aceptamos: nadie es el centro de la Navidad... ¡pero al menos nos vemos fabulosos!";
 
       const sequence = [
@@ -555,7 +625,7 @@
           id: "actor-gift",
           key: "gift",
           voiceRole: "Ana",
-          emotion: "enfado_jugueton",
+          emotion: "enfado",
           entryClass: "enter-bounce",
           speech: "[ríe] ¡Alto el brillo, amiguitos! ¡Soy Cajita de Regalos y el centro de atención aquí soy yo! Bajen un poco el volumen y tráiganme la armonía... ¡o mejor dicho, ábranme ya, porque si no me abren hoy, me abro yo solita!"
         },
@@ -595,7 +665,7 @@
           id: "actor-santa",
           key: "santa",
           voiceRole: "Mateo",
-          emotion: "enfado_comico",
+          emotion: "enfado",
           entryClass: "enter-santa",
           speech: "¡Jo, jo, jo! ¡Un momento, Pipo, que no se olviden de mí! Sin mi barba y mi lista nadie sabe quién hizo tarea y quién hizo travesuras. ¡Yo también mando aquí! Y si no hay galletas... me voy en reversa con todo y renos."
         }
@@ -611,76 +681,6 @@
       };
 
       const EMOTION_MODIFIERS = {
-        calma:           { pitchDelta: -0.05, rateFactor: 0.92, pauseAdd: 90 },
-        prisa:           { pitchDelta:  0.04, rateFactor: 1.12, pauseAdd: -30 },
-        enfado:          { pitchDelta:  0.06, rateFactor: 1.05, pauseAdd: 30 },
-        enfado_jugueton: { pitchDelta:  0.08, rateFactor: 1.07, pauseAdd: 20 },
-        enfado_comico:   { pitchDelta:  0.03, rateFactor: 1.02, pauseAdd: 45 }
-      };
-
-      const EXIT_LINE = "[suspira y llora] Lo acepto: no soy el centro de la Navidad.";
-
-      const sequence = [
-        {
-          id: "actor-gift",
-          key: "gift",
-          voiceRole: "Ana",
-          emotion: "enfado",
-          entryClass: "enter-bounce",
-          speech: "[ríe] Amiguitos, ¡yo soy Cajita de Regalos! Dejen de brillar tanto y escúchenme. Yo traigo la armonía a la Navidad, ¡por eso el centro soy yo! (broma: si no me abren hoy, me abro yo)."
-        },
-        {
-          id: "actor-tree",
-          key: "tree",
-          voiceRole: "Carlos",
-          emotion: "prisa",
-          entryClass: "enter-spin",
-          speech: "No le creas, Pipo. Yo soy el Arbolito Navideño. Todos se reúnen a mi lado y ponen las luces a mi ritmo. ¡Yo soy el escenario principal! [ríe] (broma: al menos yo sí tengo aguante para tantas luces)."
-        },
-        {
-          id: "actor-bell",
-          key: "bell",
-          voiceRole: "Narrador",
-          emotion: "prisa",
-          entryClass: "enter-flip",
-          speech: "Amiguitos, yo soy Campanita. Sin mi llamado nadie sabría que es hora de reunirse. ¡Yo anuncio la fiesta! (broma: si me tocan mucho, pido vacaciones)."
-        },
-        {
-          id: "actor-candle",
-          key: "candle",
-          voiceRole: "Elena",
-          emotion: "calma",
-          entryClass: "enter-glow",
-          speech: "(susurra) Amigo Pipo, yo soy la Vela, y el ruido no siempre es centro. Mi llama da calor y recuerda que la paz empieza por dentro. (broma: eso sí, no me soplen muy fuerte)."
-        },
-        {
-          id: "actor-star",
-          key: "star",
-          voiceRole: "Lucia",
-          emotion: "calma",
-          entryClass: "enter-radiate",
-          speech: "Papitos y mamitas, ustedes saben que solo la estrella conduce a Jesús. Por lo tanto, ¡yo soy la más importante de la Navidad! [ríe] (broma: brillo más que el presupuesto de fin de año)."
-        },
-        {
-          id: "actor-santa",
-          key: "santa",
-          voiceRole: "Mateo",
-          emotion: "enfado",
-          entryClass: "enter-santa",
-          speech: "¡Jo, jo, jo! Amigo Pipo, no se olviden de mí. Sin mi barba y mi lista nadie sabe quién se portó bien. ¡Yo también mando aquí! (broma: si no hay galletas, me voy en reversa)."
-        }
-      ];
-
-      const VOICE_PROFILES = {
-        gift:   { role: "Ana",      pitch: 1.24, rate: 1.04, pauseMs: 170, elevenVoiceId: "EXAVITQu4vr4xnSDxMaL", azureVoice: "es-PE-CamilaNeural" },
-        tree:   { role: "Carlos",   pitch: 1.08, rate: 1.10, pauseMs: 140, elevenVoiceId: "TX3LPaxmHKxFdv7VOQHJ", azureVoice: "es-MX-JorgeNeural" },
-        bell:   { role: "Narrador", pitch: 1.16, rate: 1.14, pauseMs: 130, elevenVoiceId: "onwK4e9ZLuTAKqWW03F9", azureVoice: "es-ES-AlvaroNeural" },
-        candle: { role: "Elena",    pitch: 1.18, rate: 0.90, pauseMs: 260, elevenVoiceId: "Xb7hH8MSUJpSbSDYk0k2", azureVoice: "es-ES-ElviraNeural" },
-        star:   { role: "Lucia",    pitch: 1.28, rate: 0.95, pauseMs: 220, elevenVoiceId: "cgSgspJ2msm6clMCkdW9", azureVoice: "es-MX-DaliaNeural" },
-        santa:  { role: "Mateo",    pitch: 0.96, rate: 0.98, pauseMs: 190, elevenVoiceId: "N2lVS1w4EtoT3dr4eOWO", azureVoice: "es-PE-AlexNeural" }
-      };
-
-      const EMOTION_MODIFIERS = {
         calma:  { pitchDelta: -0.05, rateFactor: 0.92, pauseAdd: 90 },
         prisa:  { pitchDelta:  0.04, rateFactor: 1.12, pauseAdd: -30 },
         enfado: { pitchDelta:  0.06, rateFactor: 1.05, pauseAdd: 30 }
@@ -691,6 +691,7 @@
       let audioCtx = null;
       let activeAudio = null;
       let assignedVoiceMap = {};
+      let exitTimer = null;
 
       const titleScreen = document.getElementById("titleScreen");
       const audioDrawer = document.getElementById("audioDrawer");
@@ -713,11 +714,15 @@
       }
 
       function getAudioCtx() {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-        return audioCtx;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
       }
 
       function playSoftCry(profileKey) {
@@ -758,33 +763,35 @@
       }
 
       function buildDistinctVoiceAssignments() {
-        if (!("speechSynthesis" in window)) return;
-        const voices = window.speechSynthesis.getVoices() || [];
-        if (!voices.length) return;
+        try {
+          if (!("speechSynthesis" in window)) return;
+          const voices = window.speechSynthesis.getVoices() || [];
+          if (!voices.length) return;
 
-        const spanish = voices.filter(v => /^es([-_]|$)/i.test(v.lang || ""));
-        const pool = spanish.length ? spanish : voices;
+          const spanish = voices.filter(v => /^es([-_]|$)/i.test(v.lang || ""));
+          const pool = spanish.length ? spanish : voices;
 
-        const ranked = pool
-          .map(v => {
-            const lang = (v.lang || "").replace("_", "-");
-            const localeRank = TTS_CONFIG.preferredLocales.findIndex(loc =>
-              lang.toLowerCase().startsWith(loc.toLowerCase())
-            );
-            return { voice: v, score: scoreVoice(v, localeRank, !!v.localService) };
-          })
-          .sort((a, b) => b.score - a.score);
+          const ranked = pool
+            .map(v => {
+              const lang = (v.lang || "").replace("_", "-");
+              const localeRank = TTS_CONFIG.preferredLocales.findIndex(loc =>
+                lang.toLowerCase().startsWith(loc.toLowerCase())
+              );
+              return { voice: v, score: scoreVoice(v, localeRank, !!v.localService) };
+            })
+            .sort((a, b) => b.score - a.score);
 
-        const keys = Object.keys(VOICE_PROFILES);
-        const used = new Set();
-        assignedVoiceMap = {};
+          const keys = Object.keys(VOICE_PROFILES);
+          const used = new Set();
+          assignedVoiceMap = {};
 
-        keys.forEach((key, idx) => {
-          const candidate = ranked.find(item => !used.has(item.voice.voiceURI || item.voice.name));
-          const chosen = candidate ? candidate.voice : ranked[idx % ranked.length].voice;
-          assignedVoiceMap[key] = chosen;
-          used.add(chosen.voiceURI || chosen.name);
-        });
+          keys.forEach((key, idx) => {
+            const candidate = ranked.find(item => !used.has(item.voice.voiceURI || item.voice.name));
+            const chosen = candidate ? candidate.voice : ranked[idx % ranked.length].voice;
+            assignedVoiceMap[key] = chosen;
+            used.add(chosen.voiceURI || chosen.name);
+          });
+        } catch (_) {}
       }
 
       function stopCurrentSpeech() {
@@ -921,9 +928,25 @@
         });
       }
 
-      function showCharacter(index) {
+      function returnToTitle() {
+        if (exitTimer) {
+          clearTimeout(exitTimer);
+          exitTimer = null;
+        }
         exiting = false;
-        titleScreen.classList.remove("active");
+        stopCurrentSpeech();
+        clearAllActors();
+        step = -1;
+        if (titleScreen) titleScreen.classList.add("active");
+      }
+
+      function showCharacter(index) {
+        if (exitTimer) {
+          clearTimeout(exitTimer);
+          exitTimer = null;
+        }
+        exiting = false;
+        if (titleScreen) titleScreen.classList.remove("active");
         clearAllActors();
 
         step = index;
@@ -952,10 +975,7 @@
         if (step < sequence.length - 1) {
           showCharacter(step + 1);
         } else {
-          stopCurrentSpeech();
-          clearAllActors();
-          step = -1;
-          titleScreen.classList.add("active");
+          returnToTitle();
         }
       }
 
@@ -973,80 +993,103 @@
         playSoftCry(item.key);
         speakLine(EXIT_LINE, item, true);
 
-        setTimeout(() => {
+        exitTimer = setTimeout(() => {
+          exitTimer = null;
           exiting = false;
           if (step < sequence.length - 1) {
             showCharacter(step + 1);
           } else {
-            clearAllActors();
-            step = -1;
-            titleScreen.classList.add("active");
+            returnToTitle();
           }
         }, 1100);
       }
 
-      titleScreen.addEventListener("click", () => {
-        if (step < 0) {
-          getAudioCtx();
-          showCharacter(0);
-        }
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.altKey && e.key.toLowerCase() === "a") {
+      function onKeyDownCapture(e) {
+        if (e.altKey && (e.key || "").toLowerCase() === "a") {
           e.preventDefault();
           audioDrawer.classList.toggle("open");
           return;
         }
-        if (audioDrawer.contains(document.activeElement)) return;
+        if (audioDrawer && audioDrawer.contains(document.activeElement)) return;
 
-        const key = e.key.toLowerCase();
+        const key = (e.key || "").toLowerCase();
         if (key === "r") {
           e.preventDefault();
           handleKeyR();
         } else if (key === "s") {
           e.preventDefault();
           handleKeyS();
+        } else if (step < 0 && (e.key === " " || e.key === "Enter" || e.code === "Space")) {
+          e.preventDefault();
+          handleKeyR();
         }
-      });
+      }
+
+      window.addEventListener("keydown", onKeyDownCapture, true);
+      document.addEventListener("keydown", onKeyDownCapture, true);
+
+      if (titleScreen) {
+        titleScreen.addEventListener("pointerdown", () => {
+          if (step < 0) handleKeyR();
+        });
+        titleScreen.addEventListener("click", () => {
+          if (step < 0) handleKeyR();
+        });
+      }
 
       // Audio Studio UI
-      studioTrigger.addEventListener("click", () => audioDrawer.classList.toggle("open"));
-      document.getElementById("closeAudioDrawer").addEventListener("click", () => audioDrawer.classList.remove("open"));
+      if (studioTrigger && audioDrawer) {
+        studioTrigger.addEventListener("click", (e) => {
+          e.stopPropagation();
+          audioDrawer.classList.toggle("open");
+        });
+      }
+      const closeBtn = document.getElementById("closeAudioDrawer");
+      if (closeBtn && audioDrawer) {
+        closeBtn.addEventListener("click", () => audioDrawer.classList.remove("open"));
+      }
 
       const voiceConfigSlots = document.getElementById("voiceConfigSlots");
-      sequence.forEach(item => {
-        const prof = VOICE_PROFILES[item.key];
-        const div = document.createElement("div");
-        div.className = "char-slot";
-        div.innerHTML = `
-          <strong>${prof.role} (${item.key})</strong>
-          <label>ElevenLabs Voice ID</label>
-          <input data-eleven="${item.key}" value="${prof.elevenVoiceId}" />
-          <label>Azure Voice Name</label>
-          <input data-azure="${item.key}" value="${prof.azureVoice}" />
-        `;
-        voiceConfigSlots.appendChild(div);
-      });
-
-      document.getElementById("saveAudioConfig").addEventListener("click", () => {
-        TTS_CONFIG.provider = document.getElementById("providerSelect").value;
-        TTS_CONFIG.API_KEY = document.getElementById("apiKeyInput").value.trim();
-        TTS_CONFIG.azureRegion = document.getElementById("regionInput").value.trim() || "eastus";
-
-        document.querySelectorAll("[data-eleven]").forEach(inp => {
-          VOICE_PROFILES[inp.dataset.eleven].elevenVoiceId = inp.value.trim();
+      if (voiceConfigSlots) {
+        sequence.forEach(item => {
+          const prof = VOICE_PROFILES[item.key];
+          const div = document.createElement("div");
+          div.className = "char-slot";
+          div.innerHTML = `
+            <strong>${prof.role} (${item.key})</strong>
+            <label>ElevenLabs Voice ID</label>
+            <input data-eleven="${item.key}" value="${prof.elevenVoiceId}" />
+            <label>Azure Voice Name</label>
+            <input data-azure="${item.key}" value="${prof.azureVoice}" />
+          `;
+          voiceConfigSlots.appendChild(div);
         });
-        document.querySelectorAll("[data-azure]").forEach(inp => {
-          VOICE_PROFILES[inp.dataset.azure].azureVoice = inp.value.trim();
-        });
-        audioDrawer.classList.remove("open");
-      });
+      }
 
-      document.getElementById("testCurrentVoice").addEventListener("click", () => {
-        const current = step >= 0 ? sequence[step] : sequence[0];
-        speakLine(current.speech, current, false);
-      });
+      const saveBtn = document.getElementById("saveAudioConfig");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          TTS_CONFIG.provider = document.getElementById("providerSelect").value;
+          TTS_CONFIG.API_KEY = document.getElementById("apiKeyInput").value.trim();
+          TTS_CONFIG.azureRegion = document.getElementById("regionInput").value.trim() || "eastus";
+
+          document.querySelectorAll("[data-eleven]").forEach(inp => {
+            VOICE_PROFILES[inp.dataset.eleven].elevenVoiceId = inp.value.trim();
+          });
+          document.querySelectorAll("[data-azure]").forEach(inp => {
+            VOICE_PROFILES[inp.dataset.azure].azureVoice = inp.value.trim();
+          });
+          audioDrawer.classList.remove("open");
+        });
+      }
+
+      const testBtn = document.getElementById("testCurrentVoice");
+      if (testBtn) {
+        testBtn.addEventListener("click", () => {
+          const current = step >= 0 ? sequence[step] : sequence[0];
+          speakLine(current.speech, current, false);
+        });
+      }
 
       if ("speechSynthesis" in window) {
         window.speechSynthesis.onvoiceschanged = buildDistinctVoiceAssignments;
@@ -1055,17 +1098,19 @@
 
       // Nieve de fondo
       const snow = document.getElementById("snow");
-      for (let i = 0; i < 44; i++) {
-        const flake = document.createElement("div");
-        flake.className = "flake";
-        const size = 3 + Math.random() * 6;
-        flake.style.width = `${size}px`;
-        flake.style.height = `${size}px`;
-        flake.style.left = `${Math.random() * 100}%`;
-        flake.style.opacity = `${0.35 + Math.random() * 0.65}`;
-        flake.style.animationDuration = `${6 + Math.random() * 9}s`;
-        flake.style.animationDelay = `${-Math.random() * 10}s`;
-        snow.appendChild(flake);
+      if (snow) {
+        for (let i = 0; i < 44; i++) {
+          const flake = document.createElement("div");
+          flake.className = "flake";
+          const size = 3 + Math.random() * 6;
+          flake.style.width = `${size}px`;
+          flake.style.height = `${size}px`;
+          flake.style.left = `${Math.random() * 100}%`;
+          flake.style.opacity = `${0.35 + Math.random() * 0.65}`;
+          flake.style.animationDuration = `${6 + Math.random() * 9}s`;
+          flake.style.animationDelay = `${-Math.random() * 10}s`;
+          snow.appendChild(flake);
+        }
       }
     })();
   </script>
