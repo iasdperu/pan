@@ -106,6 +106,56 @@
       z-index: 1;
     }
 
+    /* Canvas de fuegos artificiales a pantalla completa */
+    .fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 25;
+      display: none;
+    }
+
+    .fireworks-canvas.active {
+      display: block;
+    }
+
+    /* Acceso rápido discreto en esquina superior derecha */
+    .quick-nav {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 28;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .quick-nav.hidden-finale,
+    .demo-bar.hidden-finale {
+      display: none;
+    }
+
+    .quick-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 224, 130, 0.35);
+      background: rgba(7, 22, 17, 0.72);
+      color: #fff6d6;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      background: rgba(255, 214, 102, 0.28);
+      transform: translateY(-1px);
+    }
+
     .flake {
       position: absolute;
       top: -12vh;
@@ -306,6 +356,125 @@
     .vf-btn:disabled {
       opacity: 0.65;
       cursor: default;
+    }
+
+    /* Alternativas múltiples para la 5ta pregunta */
+    .mc-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .mc-btn {
+      padding: 13px 20px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 224, 130, 0.42);
+      background: linear-gradient(160deg, rgba(28, 72, 54, 0.92), rgba(12, 34, 26, 0.95));
+      color: #fff8e6;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .mc-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #ffe384;
+      background: linear-gradient(160deg, rgba(46, 108, 82, 0.96), rgba(18, 48, 36, 0.98));
+    }
+
+    .mc-btn.jesus-tiny {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: rgba(255, 236, 170, 0.88);
+      background: rgba(255, 214, 102, 0.12);
+      border: 1px dashed rgba(255, 224, 130, 0.45);
+      box-shadow: none;
+    }
+
+    .mc-btn.jesus-tiny:hover:not(:disabled) {
+      color: #ffffff;
+      background: rgba(255, 214, 102, 0.28);
+      border-style: solid;
+      transform: scale(1.08);
+    }
+
+    .mc-btn.celebrate-jesus {
+      padding: 12px 24px;
+      font-size: 1.25rem;
+      color: #2b1700;
+      background: linear-gradient(180deg, #fffdf0 0%, #ffe280 55%, #d69820 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 32px rgba(255, 226, 128, 0.95);
+    }
+
+    /* Tarjetas de personajes como alternativas en la pregunta 5 */
+    .char-choice-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      width: clamp(104px, 26vw, 148px);
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 224, 130, 0.42);
+      background: linear-gradient(160deg, rgba(24, 62, 46, 0.9), rgba(9, 25, 19, 0.95));
+      color: #fff8e6;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .char-choice-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: #ffe384;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+    }
+
+    .char-choice-card svg {
+      width: 68px;
+      height: 68px;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+    }
+
+    /* Pantalla final exclusiva con la palabra JESÚS en grande */
+    .jesus-finale {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      animation: fadeTitle 0.7s ease forwards;
+    }
+
+    .jesus-finale.active {
+      display: flex;
+    }
+
+    .jesus-finale-word {
+      font-weight: 900;
+      font-size: clamp(5rem, 22vw, 18rem);
+      line-height: 1;
+      letter-spacing: 0.08em;
+      padding: 0 4vw;
+      background: linear-gradient(180deg, #ffffff 0%, #ffe68e 48%, #c98e1e 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 64px rgba(255, 228, 132, 0.95));
+      animation: titleGlow 2.2s infinite alternate ease-in-out;
     }
 
     .quiz-feedback {
@@ -719,6 +888,14 @@
     <path d="M0,155 Q340,95 690,150 T1200,132 L1200,220 L0,220 Z" fill="rgba(245, 252, 255, 0.25)" />
   </svg>
   <div class="snow" id="snow" aria-hidden="true"></div>
+  <canvas class="fireworks-canvas" id="fireworksCanvas" aria-hidden="true"></canvas>
+
+    <!-- Acceso rápido discreto en esquina superior -->
+    <div class="quick-nav" aria-label="Acceso rápido">
+      <button class="quick-btn" id="quickQuizBtn" type="button">Ir al Quiz</button>
+      <button class="quick-btn" id="quickFinalBtn" type="button">Pregunta 5</button>
+      <button class="quick-btn" id="quickMuteBtn" type="button">Silenciar / Detener</button>
+    </div>
 
   <main class="scene" id="scene">
     <!-- Gradientes 3D PBR-like compartidos -->
@@ -812,6 +989,11 @@
       </div>
       <div class="quiz-feedback" id="quizFeedback"></div>
       <div class="quiz-actions" id="quizActions"></div>
+    </section>
+
+    <!-- PANTALLA FINAL EXCLUSIVA: JESÚS -->
+    <section class="jesus-finale" id="jesusFinale" aria-label="JESÚS">
+      <div class="jesus-finale-word">JESÚS</div>
     </section>
 
     <!-- 1. CAJA DE REGALOS -->
@@ -1038,6 +1220,7 @@
       };
 
       const EXIT_LINE = "[suspira y llora con pucheros] ¡Ay, ya fue! Lo aceptamos: nadie es el centro de la Navidad... ¡pero al menos nos vemos fabulosos!";
+      const JESUS_YOUTUBE_URL = "https://www.youtube.com/watch?v=eM31dy1BLy8&list=RDeM31dy1BLy8&start_radio=1";
 
       const sequence = [
         {
@@ -1118,9 +1301,17 @@
           note: "Falso: el anuncio angélico fue hecho a unos pastores que velaban de noche."
         },
         {
-          q: "5. María guardaba todas estas cosas y las meditaba en su corazón (Lucas 2:19).",
-          answer: true,
-          note: "Verdadero: Lucas 2:19 destaca que María conservaba y meditaba en su corazón lo ocurrido."
+          type: "choice",
+          q: "5. ¿Quién es el centro de la Navidad?",
+          options: [
+            { actorId: "actor-gift", label: "Caja de Regalos", msg: "Los regalos son un detalle, pero no el centro de la Navidad." },
+            { actorId: "actor-tree", label: "Árbol de Navidad", msg: "El árbol decora el hogar, pero no es el centro de la Navidad." },
+            { actorId: "actor-bell", label: "Campanita", msg: "Campanita anuncia la fiesta, pero no es el centro." },
+            { label: "JESÚS", correct: true, isJesus: true },
+            { actorId: "actor-candle", label: "Vela", msg: "La vela da calorcito, pero el centro es Jesús." },
+            { actorId: "actor-star", label: "Estrella de Belén", msg: "La estrella guía hacia Él, pero no es el centro." },
+            { actorId: "actor-santa", label: "Santa Claus", msg: "Es un personaje festivo, pero no el centro de la Navidad." }
+          ]
         }
       ];
 
@@ -1152,19 +1343,57 @@
       let safetyTimer = null;
       let speechSessionId = 0;
 
+      // Estado de fuegos artificiales y canto navideño (Web Audio API)
+      let fwRafId = null;
+      let fwSpawnTimer = null;
+      let fwParticles = [];
+      let carolTimer = null;
+      let carolPlaying = false;
+      let activeSynthNodes = [];
+
       const titleScreen = document.getElementById("titleScreen");
       const lukeBanner = document.getElementById("lukeBanner");
       const quizScreen = document.getElementById("quizScreen");
+      const jesusFinale = document.getElementById("jesusFinale");
       const quizProgress = document.getElementById("quizProgress");
       const quizScoreEl = document.getElementById("quizScore");
       const quizQuestion = document.getElementById("quizQuestion");
       const quizFeedback = document.getElementById("quizFeedback");
       const quizActions = document.getElementById("quizActions");
+      const vfButtonsWrap = document.querySelector(".vf-buttons");
       const btnTrue = document.getElementById("btnTrue");
       const btnFalse = document.getElementById("btnFalse");
       const startQuizBtn = document.getElementById("startQuizBtn");
       const demoStatus = document.getElementById("demoStatus");
+      const quickNav = document.querySelector(".quick-nav");
+      const demoBar = document.querySelector(".demo-bar");
       const audioDrawer = document.getElementById("audioDrawer");
+      const fwCanvas = document.getElementById("fireworksCanvas");
+      const fwCtx = fwCanvas ? fwCanvas.getContext("2d") : null;
+
+      function resizeFireworksCanvas() {
+        if (!fwCanvas || !fwCtx) return;
+        const dpr = window.devicePixelRatio || 1;
+        fwCanvas.width = Math.floor(window.innerWidth * dpr);
+        fwCanvas.height = Math.floor(window.innerHeight * dpr);
+        fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function triggerJesusCelebration() {
+        if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
+        if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+        exiting = false;
+        stopCurrentSpeech();
+        clearAllActors();
+        hideScreens();
+        if (quickNav) quickNav.classList.add("hidden-finale");
+        if (demoBar) demoBar.classList.add("hidden-finale");
+        mode = "jesus_finale";
+        if (jesusFinale) jesusFinale.classList.add("active");
+        updateStatus("JESÚS");
+        startFireworksShow();
+        playSilentNightCarol();
+      }
 
       function updateStatus(text) {
         if (demoStatus) demoStatus.textContent = text;
@@ -1183,6 +1412,247 @@
         if (titleScreen) titleScreen.classList.remove("active");
         if (lukeBanner) lukeBanner.classList.remove("active");
         if (quizScreen) quizScreen.classList.remove("active");
+        if (jesusFinale) jesusFinale.classList.remove("active");
+      }
+
+      function stopCarolAndEffects() {
+        carolPlaying = false;
+        if (carolTimer) { clearTimeout(carolTimer); carolTimer = null; }
+        if (fwSpawnTimer) { clearInterval(fwSpawnTimer); fwSpawnTimer = null; }
+        if (fwRafId) { cancelAnimationFrame(fwRafId); fwRafId = null; }
+        fwParticles = [];
+        if (fwCanvas) fwCanvas.classList.remove("active");
+        if (fwCtx) fwCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        activeSynthNodes.forEach(node => {
+          try { node.stop(); } catch (_) {}
+          try { node.disconnect(); } catch (_) {}
+        });
+        activeSynthNodes = [];
+      }
+
+      function playFireworkExplosionSound() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const duration = 0.75;
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            const env = Math.pow(1 - i / bufferSize, 2.2);
+            data[i] = (Math.random() * 2 - 1) * env;
+          }
+
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(520 + Math.random() * 680, ctx.currentTime);
+          filter.Q.setValueAtTime(0.8, ctx.currentTime);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.32, ctx.currentTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start();
+          activeSynthNodes.push(noise);
+        } catch (_) {}
+      }
+
+      function playSilentNightCarol() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        stopCarolAndEffects();
+        carolPlaying = true;
+
+        // "Noche de Paz" (Silent Night) en Do mayor: [frecuencia en Hz, duración en segundos]
+        const melody = [
+          [392.00, 0.75], [440.00, 0.28], [392.00, 0.65], [329.63, 1.05],
+          [392.00, 0.75], [440.00, 0.28], [392.00, 0.65], [329.63, 1.05],
+          [587.33, 0.85], [587.33, 0.45], [493.88, 1.15],
+          [523.25, 0.85], [523.25, 0.45], [392.00, 1.15],
+          [440.00, 0.85], [440.00, 0.45], [523.25, 0.70], [493.88, 0.32], [440.00, 0.65],
+          [392.00, 0.75], [440.00, 0.28], [392.00, 0.65], [329.63, 1.15],
+          [587.33, 0.75], [587.33, 0.40], [659.25, 0.65], [587.33, 0.32], [493.88, 0.65],
+          [523.25, 1.25], [659.25, 1.35]
+        ];
+
+        let idx = 0;
+        const playNote = () => {
+          if (!carolPlaying) return;
+          const [freq, dur] = melody[idx % melody.length];
+          idx += 1;
+
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const oscHarm = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now);
+
+            oscHarm.type = "sine";
+            oscHarm.frequency.setValueAtTime(freq * 2, now);
+
+            const harmGain = ctx.createGain();
+            harmGain.gain.setValueAtTime(0.14, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            osc.connect(gain);
+            oscHarm.connect(harmGain);
+            harmGain.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            oscHarm.start(now);
+            osc.stop(now + dur + 0.03);
+            oscHarm.stop(now + dur + 0.03);
+            activeSynthNodes.push(osc, oscHarm);
+          } catch (_) {}
+
+          carolTimer = setTimeout(playNote, dur * 1000);
+        };
+
+        playNote();
+      }
+
+      function spawnFireworkBurst(x, y) {
+        const palette = ["#ffe384", "#ff4d6d", "#2ee59d", "#fff6d6", "#ff9f1c", "#72efdd"];
+        const count = 46;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+          const speed = 2.2 + Math.random() * 6.4;
+          fwParticles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.012 + Math.random() * 0.014,
+            size: 2.2 + Math.random() * 2.8,
+            color: palette[i % palette.length]
+          });
+        }
+        playFireworkExplosionSound();
+      }
+
+      function startFireworksShow() {
+        if (!fwCanvas || !fwCtx) return;
+        resizeFireworksCanvas();
+        fwCanvas.classList.add("active");
+        fwParticles = [];
+
+        const launch = () => {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          spawnFireworkBurst(w * (0.16 + Math.random() * 0.68), h * (0.16 + Math.random() * 0.44));
+        };
+
+        launch();
+        setTimeout(launch, 280);
+        fwSpawnTimer = setInterval(launch, 760);
+
+        const render = () => {
+          if (!fwCanvas.classList.contains("active")) return;
+          fwCtx.fillStyle = "rgba(5, 14, 10, 0.18)";
+          fwCtx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+          for (let i = fwParticles.length - 1; i >= 0; i--) {
+            const p = fwParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.085;
+            p.vx *= 0.985;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0) {
+              fwParticles.splice(i, 1);
+              continue;
+            }
+
+            fwCtx.save();
+            fwCtx.globalAlpha = Math.max(0, p.alpha);
+            fwCtx.fillStyle = p.color;
+            fwCtx.shadowColor = p.color;
+            fwCtx.shadowBlur = 12;
+            fwCtx.beginPath();
+            fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            fwCtx.fill();
+            fwCtx.restore();
+          }
+
+          fwRafId = requestAnimationFrame(render);
+        };
+
+        fwRafId = requestAnimationFrame(render);
+      }
+
+      function triggerJesusCelebration(jesusBtn) {
+        if (jesusBtn) {
+          jesusBtn.classList.remove("jesus-tiny");
+          jesusBtn.classList.add("celebrate-jesus");
+        }
+        quizFeedback.textContent = "";
+        updateStatus("¡JESÚS · Navidad!");
+        startFireworksShow();
+        playSilentNightCarol();
+
+        quizActions.innerHTML = "";
+        const stopBtn = document.createElement("button");
+        stopBtn.type = "button";
+        stopBtn.className = "quiz-next-btn";
+        stopBtn.textContent = "Silenciar / Detener";
+        stopBtn.addEventListener("click", stopCarolAndEffects);
+
+        const restartBtn = document.createElement("button");
+        restartBtn.type = "button";
+        restartBtn.className = "quiz-next-btn";
+        restartBtn.textContent = "Reiniciar demo";
+        restartBtn.addEventListener("click", returnToTitle);
+
+        quizActions.appendChild(stopBtn);
+        quizActions.appendChild(restartBtn);
+      }
+      function triggerJesusCelebration() {
+        if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
+        if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+        exiting = false;
+        stopCurrentSpeech();
+        clearAllActors();
+        hideScreens();
+        if (quickNav) quickNav.classList.add("hidden-finale");
+        if (demoBar) demoBar.classList.add("hidden-finale");
+        mode = "jesus_finale";
+        if (jesusFinale) jesusFinale.classList.add("active");
+        updateStatus("JESÚS");
+        startFireworksShow();
+        playSilentNightCarol();
+      }
+
+      function clearAllActors() {
+        document.querySelectorAll(".actor").forEach(el => {
+          el.classList.remove(
+            "active", "talking", "idle-smiling", "crying", "exit-crying",
+            "enter-bounce", "enter-spin", "enter-flip", "enter-glow", "enter-radiate", "enter-santa"
+          );
+        });
+      }
+
+      function hideScreens() {
+        if (titleScreen) titleScreen.classList.remove("active");
+        if (lukeBanner) lukeBanner.classList.remove("active");
+        if (quizScreen) quizScreen.classList.remove("active");
+        if (jesusFinale) jesusFinale.classList.remove("active");
       }
 
       function setActorSmilingIdle(el) {
@@ -1192,12 +1662,15 @@
       }
 
       function returnToTitle() {
+        stopCarolAndEffects();
         if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
         if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
         exiting = false;
         stopCurrentSpeech();
         clearAllActors();
         hideScreens();
+        if (quickNav) quickNav.classList.remove("hidden-finale");
+        if (demoBar) demoBar.classList.remove("hidden-finale");
         step = -1;
         quizIndex = 0;
         quizScore = 0;
@@ -1226,19 +1699,73 @@
         quizProgress.textContent = `Pregunta ${quizIndex + 1} de ${lukeQuestions.length}`;
         quizScoreEl.textContent = `Aciertos: ${quizScore}`;
         quizQuestion.textContent = item.q;
-        quizFeedback.textContent = "Elige V (Verdadero) o F (Falso).";
         quizActions.innerHTML = "";
+
+        if (item.type === "choice") {
+          if (vfButtonsWrap) vfButtonsWrap.style.display = "none";
+          let mcGrid = document.getElementById("mcGrid");
+          if (!mcGrid) {
+            mcGrid = document.createElement("div");
+            mcGrid.id = "mcGrid";
+            mcGrid.className = "mc-grid";
+            quizQuestion.insertAdjacentElement("afterend", mcGrid);
+          }
+          mcGrid.innerHTML = "";
+          mcGrid.style.display = "flex";
+          quizFeedback.textContent = "Selecciona una alternativa.";
+
+          item.options.forEach(opt => {
+            if (opt.isJesus) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "mc-btn jesus-tiny";
+              btn.textContent = opt.label;
+              btn.addEventListener("click", () => {
+                if (!quizAnswered) {
+                  quizAnswered = true;
+                  quizScore += 1;
+                  quizScoreEl.textContent = `Aciertos: ${quizScore}`;
+                }
+                triggerJesusCelebration();
+              });
+              mcGrid.appendChild(btn);
+              return;
+            }
+
+            const actorEl = document.getElementById(opt.actorId);
+            const svgClone = actorEl ? actorEl.querySelector("svg").cloneNode(true) : null;
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "char-choice-card";
+            if (svgClone) card.appendChild(svgClone);
+            const label = document.createElement("span");
+            label.textContent = opt.label;
+            card.appendChild(label);
+            card.addEventListener("click", () => {
+              quizFeedback.textContent = opt.msg;
+            });
+            mcGrid.appendChild(card);
+          });
+          updateStatus("Pregunta 5 · Centro");
+          return;
+        }
+
+        const existingGrid = document.getElementById("mcGrid");
+        if (existingGrid) existingGrid.style.display = "none";
+        if (vfButtonsWrap) vfButtonsWrap.style.display = "flex";
+        quizFeedback.textContent = "Elige V (Verdadero) o F (Falso).";
         btnTrue.disabled = false;
         btnFalse.disabled = false;
         updateStatus(`Quiz ${quizIndex + 1}/5`);
       }
 
-      function startQuiz() {
+      function startQuiz(startAtIndex = 0) {
+        stopCarolAndEffects();
         stopCurrentSpeech();
         clearAllActors();
         hideScreens();
         mode = "quiz";
-        quizIndex = 0;
+        quizIndex = Math.max(0, Math.min(lukeQuestions.length - 1, startAtIndex));
         quizScore = 0;
         quizScreen.classList.add("active");
         renderQuizQuestion();
@@ -1621,6 +2148,16 @@
       if (demoCryBtn) demoCryBtn.addEventListener("click", handleKeyS);
       if (demoJumpLukeBtn) demoJumpLukeBtn.addEventListener("click", showLukeBanner);
       if (demoStudioBtn) demoStudioBtn.addEventListener("click", () => audioDrawer.classList.toggle("open"));
+
+      const quickQuizBtn = document.getElementById("quickQuizBtn");
+      const quickFinalBtn = document.getElementById("quickFinalBtn");
+      const quickMuteBtn = document.getElementById("quickMuteBtn");
+      if (quickQuizBtn) quickQuizBtn.addEventListener("click", () => startQuiz(0));
+      if (quickFinalBtn) quickFinalBtn.addEventListener("click", () => startQuiz(4));
+      if (quickMuteBtn) quickMuteBtn.addEventListener("click", stopCarolAndEffects);
+
+      window.addEventListener("resize", resizeFireworksCanvas);
+      resizeFireworksCanvas();
 
       window.addEventListener("keydown", (e) => {
         if (e.altKey && e.key.toLowerCase() === "a") {
