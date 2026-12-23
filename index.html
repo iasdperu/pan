@@ -43,12 +43,8 @@
     }
 
     @keyframes fall {
-      from {
-        transform: translate3d(0, -10vh, 0);
-      }
-      to {
-        transform: translate3d(4vw, 112vh, 0);
-      }
+      from { transform: translate3d(0, -10vh, 0); }
+      to   { transform: translate3d(4vw, 112vh, 0); }
     }
 
     .scene {
@@ -68,21 +64,47 @@
       height: 100%;
       align-items: center;
       justify-content: center;
-      animation: popIn 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+      position: relative;
     }
 
     .actor.active {
       display: flex;
+      animation: enterRun 0.45s cubic-bezier(0.2, 0.95, 0.25, 1.12) forwards;
     }
 
-    @keyframes popIn {
+    .actor.exit-crying {
+      display: flex;
+      animation: exitCryRun 0.92s cubic-bezier(0.45, 0.05, 0.8, 0.4) forwards;
+    }
+
+    @keyframes enterRun {
       from {
         opacity: 0;
-        transform: scale(0.84);
+        transform: translateX(-85vw) scale(0.88);
       }
       to {
         opacity: 1;
-        transform: scale(1);
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes exitCryRun {
+      0% {
+        opacity: 1;
+        transform: translateX(0) rotate(0deg) scale(1);
+      }
+      22% {
+        transform: translateX(4vw) rotate(-7deg) scale(1.03);
+      }
+      45% {
+        transform: translateX(18vw) rotate(8deg) scale(0.98);
+      }
+      72% {
+        transform: translateX(52vw) rotate(-6deg) scale(0.95);
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(118vw) rotate(10deg) scale(0.9);
       }
     }
 
@@ -94,67 +116,105 @@
       filter: drop-shadow(0 22px 48px rgba(0, 0, 0, 0.65));
     }
 
-    /* Boca animada de la caja de regalos */
+    /* Lágrimas ocultas por defecto */
+    .tear {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .crying .tear {
+      opacity: 1;
+      animation: tearDrop 0.48s infinite linear;
+    }
+
+    .crying .tear-right {
+      animation-delay: 0.22s;
+    }
+
+    @keyframes tearDrop {
+      0% {
+        transform: translateY(0) scaleY(0.8);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(78px) scaleY(1.35);
+        opacity: 0;
+      }
+    }
+
+    /* Boca de llanto / habla */
     .gift-mouth {
       transform-box: fill-box;
       transform-origin: center;
     }
 
     .talking .gift-mouth {
-      animation: mouthMove 0.22s infinite alternate ease-in-out;
+      animation: mouthTalk 0.2s infinite alternate ease-in-out;
     }
 
-    @keyframes mouthMove {
-      0% {
-        transform: scaleY(0.25) scaleX(1.08);
-      }
-      100% {
-        transform: scaleY(1.35) scaleX(0.92);
-      }
+    .crying .gift-mouth {
+      animation: mouthCry 0.18s infinite alternate ease-in-out;
     }
 
-    /* Movimientos sutiles por personaje */
+    @keyframes mouthTalk {
+      0%   { transform: scaleY(0.3) scaleX(1.08); }
+      100% { transform: scaleY(1.35) scaleX(0.92); }
+    }
+
+    @keyframes mouthCry {
+      0%   { transform: translateY(6px) scaleY(0.75) scaleX(1.18); }
+      100% { transform: translateY(-2px) scaleY(1.25) scaleX(0.85); }
+    }
+
+    /* Movimientos al hablar */
     .talking .tree-group {
-      animation: sway 0.65s infinite alternate ease-in-out;
+      animation: sway 0.55s infinite alternate ease-in-out;
       transform-origin: 250px 440px;
     }
-
     .talking .bell-group {
-      animation: ring 0.45s infinite alternate ease-in-out;
+      animation: ring 0.4s infinite alternate ease-in-out;
       transform-origin: 250px 95px;
     }
-
     .talking .candle-flame {
-      animation: flicker 0.25s infinite alternate ease-in-out;
+      animation: flicker 0.22s infinite alternate ease-in-out;
       transform-origin: 250px 150px;
     }
-
     .talking .star-group {
-      animation: pulseStar 0.7s infinite alternate ease-in-out;
+      animation: pulseStar 0.6s infinite alternate ease-in-out;
       transform-origin: 250px 250px;
     }
 
+    /* Temblor de carrera llorando */
+    .crying .tree-group,
+    .crying .bell-group,
+    .crying .star-group,
+    .crying .candle-group {
+      animation: panicRun 0.16s infinite alternate ease-in-out;
+      transform-origin: 250px 260px;
+    }
+
     @keyframes sway {
-      from { transform: rotate(-2.5deg); }
-      to   { transform: rotate(2.5deg); }
+      from { transform: rotate(-3deg); }
+      to   { transform: rotate(3deg); }
     }
-
     @keyframes ring {
-      from { transform: rotate(-14deg); }
-      to   { transform: rotate(14deg); }
+      from { transform: rotate(-16deg); }
+      to   { transform: rotate(16deg); }
     }
-
     @keyframes flicker {
-      from { transform: scale(0.92, 1.06); }
-      to   { transform: scale(1.12, 0.88); }
+      from { transform: scale(0.9, 1.1); }
+      to   { transform: scale(1.15, 0.85); }
     }
-
     @keyframes pulseStar {
-      from { transform: scale(0.96); }
-      to   { transform: scale(1.07); }
+      from { transform: scale(0.95); }
+      to   { transform: scale(1.08); }
+    }
+    @keyframes panicRun {
+      from { transform: translateY(-7px) rotate(-2deg); }
+      to   { transform: translateY(7px) rotate(2deg); }
     }
 
-    /* Final grande: JESUS */
+    /* Final grande: JESÚS */
     .jesus-screen {
       display: none;
       width: 100%;
@@ -184,16 +244,9 @@
     }
 
     @keyframes revealJesus {
-      from {
-        opacity: 0;
-        transform: scale(0.65);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
+      from { opacity: 0; transform: scale(0.65); }
+      to   { opacity: 1; transform: scale(1); }
     }
-
     @keyframes glowJesus {
       from { filter: drop-shadow(0 0 26px rgba(255, 215, 110, 0.45)); }
       to   { filter: drop-shadow(0 0 68px rgba(255, 224, 125, 0.92)); }
@@ -204,36 +257,36 @@
   <div class="snow" id="snow"></div>
 
   <main class="scene" id="scene">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="boxRed" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff3b4d" />
+          <stop offset="100%" stop-color="#8c0d1b" />
+        </linearGradient>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff3b0" />
+          <stop offset="50%" stop-color="#f3c64f" />
+          <stop offset="100%" stop-color="#b47d17" />
+        </linearGradient>
+      </defs>
+    </svg>
+
     <!-- 1. CAJA DE REGALOS -->
     <div class="actor" id="actor-gift">
       <svg viewBox="0 0 500 500" aria-hidden="true">
-        <defs>
-          <linearGradient id="boxRed" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ff3b4d" />
-            <stop offset="100%" stop-color="#8c0d1b" />
-          </linearGradient>
-          <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fff3b0" />
-            <stop offset="50%" stop-color="#f3c64f" />
-            <stop offset="100%" stop-color="#b47d17" />
-          </linearGradient>
-        </defs>
-        <!-- Lazo -->
         <path d="M250 135 C200 75, 130 95, 155 140 C175 168, 225 152, 250 135 Z" fill="url(#goldGrad)" />
         <path d="M250 135 C300 75, 370 95, 345 140 C325 168, 275 152, 250 135 Z" fill="url(#goldGrad)" />
         <circle cx="250" cy="136" r="18" fill="url(#goldGrad)" />
-        <!-- Tapa -->
         <rect x="70" y="135" width="360" height="72" rx="14" fill="url(#boxRed)" stroke="#ffd66b" stroke-width="5" />
         <rect x="225" y="135" width="50" height="72" fill="url(#goldGrad)" />
-        <!-- Cuerpo -->
         <rect x="92" y="207" width="316" height="238" rx="18" fill="url(#boxRed)" stroke="#ffd66b" stroke-width="5" />
         <rect x="225" y="207" width="50" height="238" fill="url(#goldGrad)" />
-        <!-- Ojos -->
         <circle cx="172" cy="285" r="18" fill="#fff8e3" />
         <circle cx="175" cy="287" r="9" fill="#18080b" />
         <circle cx="328" cy="285" r="18" fill="#fff8e3" />
         <circle cx="325" cy="287" r="9" fill="#18080b" />
-        <!-- Boca animada -->
+        <path class="tear" d="M172 306 Q160 336 172 356 Q184 336 172 306 Z" fill="#5ce1ff" />
+        <path class="tear tear-right" d="M328 306 Q316 336 328 356 Q340 336 328 306 Z" fill="#5ce1ff" />
         <g class="gift-mouth">
           <ellipse cx="250" cy="368" rx="48" ry="26" fill="#2c050a" stroke="#fff2c6" stroke-width="5" />
           <ellipse cx="250" cy="380" rx="26" ry="11" fill="#c93b4b" />
@@ -258,6 +311,8 @@
           <circle cx="135" cy="382" r="15" fill="#ffd166" />
           <circle cx="250" cy="370" r="16" fill="#ff4d5a" />
           <circle cx="370" cy="382" r="15" fill="#66d9ff" />
+          <path class="tear" d="M210 250 Q198 282 210 304 Q222 282 210 250 Z" fill="#5ce1ff" />
+          <path class="tear tear-right" d="M290 250 Q278 282 290 304 Q302 282 290 250 Z" fill="#5ce1ff" />
         </g>
       </svg>
     </div>
@@ -270,6 +325,8 @@
           <circle cx="250" cy="395" r="34" fill="#b87d14" />
           <path d="M250 112 C155 112, 130 225, 92 342 L408 342 C370 225, 345 112, 250 112 Z" fill="url(#goldGrad)" stroke="#fff2b2" stroke-width="5" />
           <rect x="78" y="335" width="344" height="36" rx="18" fill="#e5ab2c" />
+          <path class="tear" d="M202 230 Q189 264 202 288 Q215 264 202 230 Z" fill="#5ce1ff" />
+          <path class="tear tear-right" d="M298 230 Q285 264 298 288 Q311 264 298 230 Z" fill="#5ce1ff" />
         </g>
       </svg>
     </div>
@@ -277,14 +334,18 @@
     <!-- 4. VELA -->
     <div class="actor" id="actor-candle">
       <svg viewBox="0 0 500 500" aria-hidden="true">
-        <ellipse cx="250" cy="442" rx="135" ry="26" fill="#d9a438" />
-        <rect x="172" y="195" width="156" height="245" rx="18" fill="#fff7e6" stroke="#ead3a3" stroke-width="4" />
-        <path d="M192 195 Q204 255 216 195 Z" fill="#fff7e6" />
-        <path d="M286 195 Q300 280 314 195 Z" fill="#fff7e6" />
-        <rect x="245" y="160" width="10" height="38" rx="4" fill="#2b2118" />
-        <g class="candle-flame">
-          <ellipse cx="250" cy="122" rx="42" ry="68" fill="#ff9f1c" opacity="0.95" />
-          <ellipse cx="250" cy="134" rx="22" ry="42" fill="#fff3b0" />
+        <g class="candle-group">
+          <ellipse cx="250" cy="442" rx="135" ry="26" fill="#d9a438" />
+          <rect x="172" y="195" width="156" height="245" rx="18" fill="#fff7e6" stroke="#ead3a3" stroke-width="4" />
+          <path d="M192 195 Q204 255 216 195 Z" fill="#fff7e6" />
+          <path d="M286 195 Q300 280 314 195 Z" fill="#fff7e6" />
+          <rect x="245" y="160" width="10" height="38" rx="4" fill="#2b2118" />
+          <g class="candle-flame">
+            <ellipse cx="250" cy="122" rx="42" ry="68" fill="#ff9f1c" opacity="0.95" />
+            <ellipse cx="250" cy="134" rx="22" ry="42" fill="#fff3b0" />
+          </g>
+          <path class="tear" d="M214 255 Q202 288 214 312 Q226 288 214 255 Z" fill="#5ce1ff" />
+          <path class="tear tear-right" d="M286 255 Q274 288 286 312 Q298 288 286 255 Z" fill="#5ce1ff" />
         </g>
       </svg>
     </div>
@@ -296,11 +357,13 @@
           <circle cx="250" cy="250" r="155" fill="rgba(255, 224, 125, 0.14)" />
           <polygon points="250,35 305,195 475,250 305,305 250,465 195,305 25,250 195,195" fill="url(#goldGrad)" stroke="#fffbe0" stroke-width="6" />
           <polygon points="250,115 282,218 385,250 282,282 250,385 218,282 115,250 218,218" fill="#fff8d6" />
+          <path class="tear" d="M215 232 Q203 264 215 286 Q227 264 215 232 Z" fill="#5ce1ff" />
+          <path class="tear tear-right" d="M285 232 Q273 264 285 286 Q297 264 285 232 Z" fill="#5ce1ff" />
         </g>
       </svg>
     </div>
 
-    <!-- FINAL: JESUS -->
+    <!-- FINAL: JESÚS -->
     <div class="jesus-screen" id="jesusScreen">
       <div class="jesus-text">JESÚS</div>
     </div>
@@ -308,128 +371,177 @@
 
   <script>
     const sequence = [
-      { id: "actor-gift",   speech: "Un momento, un momento. Dejen de brillar tanto y escúchenme. Yo represento la armonía en Navidad. Sin mí, ¿qué sería de la sorpresa, del abrazo al abrir un paquete, de la emoción de los niños? El centro de la Navidad soy yo." },
-      { id: "actor-tree",   speech: "¿Armonía? Por favor. Tú solo eres cartón y cinta. La sala se ordena alrededor de mí. Todos se reúnen a mi lado, se toman fotos y ponen las luces a mi ritmo. Yo soy el escenario principal." },
-      { id: "actor-bell",   speech: "Din, don. Qué modestos han amanecido. Sin mi llamado nadie sabría que es hora de reunirse, de perdonar o de celebrar. Yo anuncio la llegada de la fiesta; sin aviso no hay Navidad." },
-      { id: "actor-candle", speech: "El ruido no siempre es centro, campana. Cuando se apagan las luces grandes, mi llama acompaña la mesa, da calor y recuerda que la paz empieza por dentro." },
-      { id: "actor-star",   speech: "Todos tienen un papel, pero miren hacia dónde apunta la mirada cuando se busca orientación. Yo guié el camino." },
-      { id: "actor-gift",   speech: "Bueno, tal vez la armonía no quepa solo dentro de mí. Si nadie enciende la vela, no se ve mi cinta. Si el árbol no nos reúne, ¿dónde me dejo?" },
-      { id: "actor-tree",   speech: "Y si no hay un detalle que compartir, mis ramas se sienten vacías." },
-      { id: "actor-bell",   speech: "Y si no hay encuentro ni cariño en casa, mi sonido es solo metal." },
-      { id: "actor-star",   speech: "Ningún símbolo es el centro por sí solo. Cada uno representa una parte de lo que las personas intentan vivir en estas fechas: luz, guía, encuentro, esperanza y generosidad." },
-      { id: "actor-gift",   speech: "Acepto el trato: yo sigo presumiendo que represento la armonía en Navidad, pero el verdadero centro está en las personas que se cuidan y se acompañan." },
-      { id: "actor-star",   speech: "¡Feliz Navidad!" }
+      { id: "actor-gift",   profile: "gift",   speech: "¡Un momento, un momento! Dejen de brillar tanto y escúchenme. Yo represento la armonía en Navidad. ¡El centro de la Navidad soy yo!" },
+      { id: "actor-tree",   profile: "tree",   speech: "¿Armonía? ¡Por favor! Todos se reúnen a mi lado y ponen las luces a mi ritmo. ¡Yo soy el escenario principal!" },
+      { id: "actor-bell",   profile: "bell",   speech: "¡Din, don! Sin mi llamado nadie sabría que es hora de reunirse. ¡Yo anuncio la fiesta!" },
+      { id: "actor-candle", profile: "candle", speech: "El ruido no siempre es centro, campana. Mi llama da calor y recuerda que la paz empieza por dentro." },
+      { id: "actor-star",   profile: "star",   speech: "Todos tienen un papel, pero miren hacia dónde apunta la mirada. ¡Yo guié el camino!" },
+      { id: "actor-gift",   profile: "gift",   speech: "Bueno... tal vez la armonía no quepa solo dentro de mí. Si nadie enciende la vela, no se ve mi cinta." },
+      { id: "actor-tree",   profile: "tree",   speech: "Y si no hay un detalle que compartir, mis ramas se sienten vacías." },
+      { id: "actor-bell",   profile: "bell",   speech: "Y si no hay encuentro ni cariño en casa, mi sonido es solo metal." },
+      { id: "actor-star",   profile: "star",   speech: "Ningún símbolo es el centro por sí solo. Cada uno representa luz, guía, encuentro y esperanza." },
+      { id: "actor-gift",   profile: "gift",   speech: "Acepto el trato: el verdadero centro está en las personas que se cuidan y se acompañan." },
+      { id: "actor-star",   profile: "star",   speech: "¡Feliz Navidad!" }
     ];
+
+    const kidProfiles = {
+      gift:   { pitch: 1.85, rate: 1.18, cryPitch: 1.98, cryRate: 1.38 },
+      tree:   { pitch: 1.52, rate: 1.04, cryPitch: 1.75, cryRate: 1.28 },
+      bell:   { pitch: 1.98, rate: 1.26, cryPitch: 2.0,  cryRate: 1.45 },
+      candle: { pitch: 1.66, rate: 0.96, cryPitch: 1.86, cryRate: 1.22 },
+      star:   { pitch: 1.78, rate: 1.02, cryPitch: 1.95, cryRate: 1.32 }
+    };
 
     let step = 0;
     let finished = false;
+    let exiting = false;
     let audioUnlocked = false;
+    let audioCtx = null;
 
-    const actors = document.querySelectorAll(".actor");
     const jesusScreen = document.getElementById("jesusScreen");
 
-    function pickSpanishVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      return voices.find(v => /es(-|_|$)/i.test(v.lang)) || voices[0] || null;
+    function getAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
     }
 
-    function speak(text, characterId, onEnd) {
+    function playCrySound(profileKey) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const base = { gift: 680, tree: 540, bell: 790, candle: 610, star: 720 }[profileKey] || 650;
+
+      // Sollozo infantil descendente + chirrido suave
+      for (let i = 0; i < 3; i++) {
+        const t = now + i * 0.24;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(base * 1.18, t);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.62, t + 0.2);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.23);
+      }
+    }
+
+    function pickKidVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const esVoices = voices.filter(v => /es(-|_|$)/i.test(v.lang));
+      const pool = esVoices.length ? esVoices : voices;
+      return (
+        pool.find(v => /child|kid|junior|girl|boy|sofia|camila|elena|paulina|lucia|mia|francisca/i.test(v.name)) ||
+        pool[0] ||
+        null
+      );
+    }
+
+    function speakKid(text, profileKey, isCry = false, onEnd = null) {
       if (!("speechSynthesis" in window)) {
-        if (onEnd) setTimeout(onEnd, 1400);
+        if (onEnd) setTimeout(onEnd, isCry ? 900 : 1400);
         return;
       }
 
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "es-ES";
-      const voice = pickSpanishVoice();
+      const voice = pickKidVoice();
       if (voice) utter.voice = voice;
 
-      const profiles = {
-        "actor-gift":   { pitch: 1.22, rate: 1.05 },
-        "actor-tree":   { pitch: 0.86, rate: 0.98 },
-        "actor-bell":   { pitch: 1.42, rate: 1.12 },
-        "actor-candle": { pitch: 0.95, rate: 0.88 },
-        "actor-star":   { pitch: 1.12, rate: 0.94 }
-      };
+      const p = kidProfiles[profileKey] || kidProfiles.gift;
+      utter.pitch = isCry ? p.cryPitch : p.pitch;
+      utter.rate = isCry ? p.cryRate : p.rate;
 
-      const p = profiles[characterId] || { pitch: 1.0, rate: 1.0 };
-      utter.pitch = p.pitch;
-      utter.rate = p.rate;
-
-      const activeActor = document.getElementById(characterId);
-      utter.onstart = () => {
-        if (activeActor) activeActor.classList.add("talking");
-      };
-      utter.onend = () => {
-        if (activeActor) activeActor.classList.remove("talking");
-        if (onEnd) onEnd();
-      };
-      utter.onerror = () => {
-        if (activeActor) activeActor.classList.remove("talking");
-        if (onEnd) onEnd();
-      };
-
-      if (activeActor) activeActor.classList.add("talking");
+      utter.onend = () => { if (onEnd) onEnd(); };
+      utter.onerror = () => { if (onEnd) onEnd(); };
       window.speechSynthesis.speak(utter);
     }
 
-    function showStep(index) {
-      finished = false;
-      jesusScreen.classList.remove("active");
-
-      actors.forEach(el => {
-        el.classList.remove("active", "talking");
+    function clearAllActors() {
+      document.querySelectorAll(".actor").forEach(el => {
+        el.classList.remove("active", "talking", "crying", "exit-crying");
       });
+    }
+
+    function showActor(index) {
+      finished = false;
+      exiting = false;
+      jesusScreen.classList.remove("active");
+      clearAllActors();
 
       const current = sequence[index];
       const el = document.getElementById(current.id);
       if (el) {
-        el.classList.add("active");
+        el.classList.add("active", "talking");
+      }
+      speakKid(current.speech, current.profile, false);
+    }
+
+    function exitCurrentCryingThenNext() {
+      if (exiting) return;
+      if (finished) {
+        step = 0;
+        showActor(step);
+        return;
       }
 
-      speak(current.speech, current.id);
+      exiting = true;
+      const current = sequence[step];
+      const el = document.getElementById(current.id);
+
+      if (el) {
+        el.classList.remove("active", "talking");
+        el.classList.add("crying", "exit-crying");
+      }
+
+      playCrySound(current.profile);
+      speakKid("¡Buuuuaaa! ¡Ay, nooo!", current.profile, true);
+
+      setTimeout(() => {
+        exiting = false;
+        if (step < sequence.length - 1) {
+          step += 1;
+          showActor(step);
+        } else {
+          showJesus();
+        }
+      }, 940);
     }
 
     function showJesus() {
       finished = true;
-      actors.forEach(el => el.classList.remove("active", "talking"));
+      exiting = false;
+      clearAllActors();
       jesusScreen.classList.add("active");
-      speak("Jesús", "actor-star");
-    }
-
-    function nextByR() {
-      audioUnlocked = true;
-
-      if (finished) {
-        step = 0;
-        showStep(step);
-        return;
-      }
-
-      if (step < sequence.length - 1) {
-        step += 1;
-        showStep(step);
-      } else {
-        showJesus();
-      }
+      speakKid("Jesús", "star", false);
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "r" || e.key === "R") {
+      const key = e.key.toLowerCase();
+      if (key === "r") {
         e.preventDefault();
-        if (!audioUnlocked && step === 0) {
-          audioUnlocked = true;
-          showStep(0);
-        } else {
-          nextByR();
-        }
+        audioUnlocked = true;
+        if (!audioUnlocked) return;
+        showActor(step);
+      } else if (key === "s") {
+        e.preventDefault();
+        audioUnlocked = true;
+        exitCurrentCryingThenNext();
       }
     });
 
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => pickSpanishVoice();
+      window.speechSynthesis.onvoiceschanged = () => pickKidVoice();
     }
 
     // Nieve de fondo
@@ -447,9 +559,9 @@
       snow.appendChild(flake);
     }
 
-    // Muestra el primer personaje a pantalla completa sin letras
-    const firstActor = document.getElementById(sequence[0].id);
-    if (firstActor) firstActor.classList.add("active");
+    // Primer personaje en pantalla completa sin letras
+    const first = document.getElementById(sequence[0].id);
+    if (first) first.classList.add("active");
   </script>
 </body>
 </html>
